@@ -1,0 +1,52 @@
+# Raccourcis espanso — générés par « Mes raccourcis » (All-Inclusive)
+# Date : 05/12/2026 09:12
+#
+# Comment l'utiliser :
+#   1. Enregistrez ce fichier dans le dossier « match » d'espanso :
+#      (Windows : %APPDATA%\espanso\match)
+#   2. espanso recharge le fichier automatiquement.
+#
+# Ce fichier contient peut-être des données personnelles :
+# ne le partagez pas et ne le mettez pas dans un dossier synchronisé.
+
+matches:
+
+  # ---- Administratif ----
+  - trigger: ":secu"
+    label: "Numéro de sécurité sociale"
+    replace: "2 85 07 75 123 456 78"
+    force_clipboard: true
+  - trigger: ":naissance"
+    label: "Date de naissance"
+    replace: "07/05/1985"
+    force_clipboard: true
+  - trigger: ":dossier"
+    label: "Numéro de dossier"
+    replace: "DOS-2026-00417"
+
+  # ---- Coordonnées ----
+  - trigger: ":adresse"
+    label: "Adresse complète"
+    replace: |-
+      12 rue des Lilas
+      75011 Paris
+    force_clipboard: true
+  - trigger: ":courriel"
+    label: "Adresse électronique"
+    replace: "marie.dupont@example.org"
+  - trigger: ":tel"
+    label: "Numéro de téléphone"
+    replace: "06 12 34 56 78"
+
+  # ---- Santé ----
+  - trigger: ":medecin"
+    label: "Mon médecin traitant"
+    replace: "Dr Sophie Martin — 01 23 45 67 89"
+
+  # ---- Travail ----
+  - trigger: ":bonjour"
+    label: "Formule de politesse"
+    replace: |-
+      Bonjour,
+      Je vous remercie pour votre message et je reviens vers vous rapidement.
+      Bien cordialement,

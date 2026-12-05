@@ -1,0 +1,10 @@
+# Copie de travail du logo ; la version utilisée est app/assets/logo.svg
+asset/
+
+# Pages d'aperçu générées temporairement par les scripts
+app/_*.html
+
+# Système
+Thumbs.db
+Desktop.ini
+.DS_Store

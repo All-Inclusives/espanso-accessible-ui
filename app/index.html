@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes raccourcis — All-Inclusive</title>
+<meta name="description" content="Interface accessible pour créer des raccourcis espanso et imprimer un pense-bête. Projet All-Inclusive.">
+<meta name="raccourcis-token" content="">
+<style>
+  @font-face{
+    font-family:"Source Sans 3"; src:url("fonts/SourceSans3-Regular.woff2") format("woff2");
+    font-weight:400; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:"Source Sans 3"; src:url("fonts/SourceSans3-SemiBold.woff2") format("woff2");
+    font-weight:600; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:"Source Sans 3"; src:url("fonts/SourceSans3-Bold.woff2") format("woff2");
+    font-weight:700; font-style:normal; font-display:swap;
+  }
+
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --fg:#161005; --muted:#4a4238;
+    --line:#8a8178; --soft:#f6f1ea; --accent:#ed7203; --accent-fg:#161005;
+    --accent-ink:#9a4800; --focus:#161005; --danger:#8a1c1c; --ok:#0f6b3f;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121212; --panel:#1c1c1c; --fg:#f5f1ec; --muted:#c9c2b8;
+      --line:#6f6f6f; --soft:#262320; --accent:#ed7203; --accent-fg:#161005;
+      --accent-ink:#ffb066; --focus:#ffffff; --danger:#ffb4a9; --ok:#8fe0b8;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#121212; --panel:#1c1c1c; --fg:#f5f1ec; --muted:#c9c2b8;
+    --line:#6f6f6f; --soft:#262320; --accent:#ed7203; --accent-fg:#161005;
+    --accent-ink:#ffb066; --focus:#ffffff; --danger:#ffb4a9; --ok:#8fe0b8;
+  }
+
+  html{ font-size:18px; }
+  html.text-lg{ font-size:22px; }
+  *,*::before,*::after{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:"Source Sans 3","Inter","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+    line-height:1.55; -webkit-text-size-adjust:100%;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  }
+  :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+  a{ color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px; }
+  a:hover{ text-decoration-thickness:3px; }
+
+  .skip{
+    position:absolute; left:-9999px; top:0; background:var(--accent); color:var(--accent-fg);
+    padding:12px 18px; font-weight:700; z-index:100; border-radius:0 0 var(--radius) 0;
+  }
+  .skip:focus{ left:0; }
+
+  header.site{ border-bottom:3px solid var(--fg); padding:18px 20px 12px; }
+  .wrap{ max-width:1100px; margin:0 auto; }
+  .header-top{ display:flex; gap:18px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+  .brand{ display:flex; gap:14px; align-items:center; min-width:0; }
+  .brand .logo{ width:56px; height:56px; flex:none; }
+  .brand .kicker{
+    margin:0; font-size:.75rem; font-weight:700; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--accent-ink);
+  }
+  h1{ font-size:1.9rem; line-height:1.15; margin:2px 0 0; letter-spacing:-.01em; }
+
+  .header-tools{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .langbar{ display:flex; gap:6px; flex-wrap:wrap; }
+  .lang-btn{
+    display:inline-flex; align-items:center; gap:5px; min-height:38px; padding:3px 9px;
+    font:inherit; font-size:.85rem; color:var(--fg); background:var(--panel);
+    border:2px solid var(--line); border-radius:999px; cursor:pointer;
+  }
+  .lang-btn:hover{ border-color:var(--accent); }
+  .lang-btn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-fg); }
+  .flag{ width:18px; height:12px; display:inline-block; overflow:hidden; border-radius:2px; outline:1px solid rgba(0,0,0,.35); }
+  .flag svg{ display:block; width:100%; height:100%; }
+  .lang-code{ font-weight:700; letter-spacing:.04em; }
+
+  .banner{
+    margin:14px 0 0; padding:10px 14px; background:var(--soft);
+    border-left:5px solid var(--accent); font-size:.92rem; color:var(--fg);
+  }
+  .banner a{ font-weight:700; }
+
+  main{ padding:22px 20px 64px; }
+  .toolbar{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 14px; }
+  .btn{
+    min-height:48px; padding:10px 16px; font:inherit; font-weight:700;
+    color:var(--fg); background:var(--panel); border:2px solid var(--line);
+    border-radius:var(--radius); cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover{ background:var(--soft); }
+  .btn-primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-fg); }
+  .btn-primary:hover{ background:#d96500; border-color:#d96500; }
+  .btn-small{ min-height:44px; padding:6px 12px; font-size:.9rem; }
+  .btn-icon{ gap:10px; }
+  .theme-icon{ font-size:1.1rem; line-height:1; }
+
+  .status{ min-height:1.6em; margin:0 0 12px; color:var(--ok); font-weight:700; }
+  .status.is-error{ color:var(--danger); }
+
+  h2{ font-size:1.25rem; margin:26px 0 12px; }
+  .count{ color:var(--muted); font-weight:400; font-size:1rem; }
+
+  .table-scroll{ overflow-x:auto; border:2px solid var(--line); border-radius:14px; background:var(--panel); }
+  table{ width:100%; border-collapse:collapse; }
+  caption{ text-align:left; padding:14px 16px 0; font-weight:700; }
+  th,td{ text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  thead th{ background:var(--soft); font-size:.82rem; text-transform:uppercase; letter-spacing:.05em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  code{
+    font-family:Consolas,"Courier New",monospace; font-weight:700; font-size:1.02rem;
+    background:var(--soft); padding:2px 8px; border-radius:6px; overflow-wrap:anywhere;
+  }
+  .badge{
+    display:inline-block; font-size:.74rem; font-weight:700; padding:2px 8px;
+    border:1.5px solid var(--line); border-radius:999px; color:var(--muted); margin-left:6px; vertical-align:2px;
+  }
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .muted{ color:var(--muted); }
+
+  .empty{ border:2px dashed var(--line); border-radius:14px; padding:26px 20px; text-align:center; }
+  .empty p{ margin:0 0 16px; }
+  .empty .actions{ justify-content:center; }
+
+  .dialog-scroll{ max-height:46vh; overflow:auto; border:2px solid var(--line); border-radius:12px; margin:16px 0; }
+  .import-table{ font-size:.9rem; }
+  .import-table th, .import-table td{ padding:8px 10px; }
+  .import-table td:first-child{ width:3.2rem; color:var(--muted); }
+  .import-table td:nth-child(2){ white-space:nowrap; }
+  .import-table code{ font-size:.95rem; padding:1px 6px; }
+  #importDialog{ width:min(780px,94vw); }
+  .st{ display:inline-block; padding:2px 9px; border-radius:999px; font-size:.78rem; font-weight:700; border:2px solid; white-space:nowrap; }
+  .st-ok{ color:var(--ok); border-color:var(--ok); }
+  .st-attention{ color:#7a4b00; border-color:#7a4b00; }
+  .st-ignore{ color:var(--danger); border-color:var(--danger); }
+  :root[data-theme="dark"] .st-attention,
+  :root[data-theme="dark"] .st-ok,
+  :root[data-theme="dark"] .st-ignore{ color:inherit; }
+  .reasons{ color:var(--muted); font-size:.85rem; margin:4px 0 0; }
+  ul.notes{ margin:10px 0; padding-left:1.2rem; }
+  ul.notes li{ margin:4px 0; }
+
+  details.help{ margin-top:26px; border:2px solid var(--line); border-radius:14px; padding:0 18px; background:var(--panel); }
+  details.help summary{ cursor:pointer; font-weight:700; padding:16px 0; font-size:1.02rem; }
+  details.help h3{ font-size:1rem; margin:16px 0 6px; }
+  details.help p{ margin:0 0 8px; }
+
+  .options{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; margin:0 0 18px; }
+  .pathcard{ border:2px solid var(--line); border-left:6px solid var(--accent); border-radius:14px; padding:14px 16px; margin:0 0 18px; background:var(--panel); }
+  .pathcard h2{ margin:0 0 10px; font-size:1.02rem; }
+  .path-state{ margin-top:6px; font-weight:700; color:var(--fg); }
+  .format-select{ display:inline-flex; align-items:center; gap:8px; font-weight:700; }
+  .format-select select{ width:auto; min-height:48px; }
+  .open-list{ border:2px solid var(--line); border-radius:12px; padding:10px 12px; margin:14px 0; display:grid; gap:6px; }
+  .open-list:empty{ display:none; }
+  .open-item{ display:flex; gap:10px; align-items:center; padding:6px 4px; }
+  .open-item input{ width:22px; height:22px; accent-color:var(--accent); }
+  .field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+  label, .label{ font-weight:700; }
+  .hint{ margin:0; color:var(--muted); font-size:.88rem; }
+  #pathState{ color:var(--fg); font-weight:700; }
+  input[type=text], select, textarea{
+    font:inherit; color:var(--fg); background:var(--bg);
+    border:2px solid var(--line); border-radius:var(--radius); padding:10px 12px; min-height:48px; width:100%;
+  }
+  textarea{ min-height:130px; resize:vertical; }
+  input[readonly]{ background:var(--soft); }
+  input[type=checkbox]{ width:26px; height:26px; accent-color:var(--accent); }
+  .check{ display:flex; gap:12px; align-items:flex-start; }
+  .check input{ margin-top:4px; flex:none; }
+  .path-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .path-row input{ flex:1 1 260px; }
+
+  dialog{
+    border:2px solid var(--line); border-radius:16px; padding:0; width:min(680px,94vw);
+    background:var(--panel); color:var(--fg); box-shadow:0 12px 40px rgba(0,0,0,.35);
+  }
+  dialog::backdrop{ background:rgba(0,0,0,.55); }
+  dialog .inner{ padding:22px; }
+  dialog h2{ margin:0 0 4px; }
+  dialog .sub{ margin:0 0 18px; color:var(--muted); }
+  .form-grid{ display:grid; gap:18px; }
+  .err{ margin:0; color:var(--danger); font-weight:700; font-size:.92rem; }
+  .err:empty{ display:none; }
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{
+    min-height:40px; min-width:52px; font:inherit; font-weight:700; font-size:1.1rem;
+    background:var(--soft); border:2px solid var(--line); border-radius:999px; cursor:pointer; color:var(--fg);
+  }
+  .chip:hover{ border-color:var(--accent); }
+  dialog footer{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:22px; }
+
+  .visually-hidden{
+    position:absolute !important; width:1px; height:1px; margin:-1px; padding:0;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
+  @media (max-width:720px){
+    h1{ font-size:1.5rem; }
+    .header-tools{ width:100%; }
+    .btn{ flex:1 1 auto; justify-content:center; }
+    .path-row .btn{ flex:0 0 auto; }
+    td,th{ padding:10px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Aller au contenu principal</a>
+
+<header class="site">
+  <div class="wrap header-top">
+    <div class="brand">
+      <img class="logo" src="assets/logo.svg" alt="" width="56" height="56">
+      <div>
+        <p class="kicker" data-i18n="brand">All-Inclusive</p>
+        <h1 data-i18n="app.title">Mes raccourcis</h1>
+      </div>
+    </div>
+    <div class="header-tools">
+      <div class="langbar" id="langbar" role="group" aria-labelledby="langLabel"></div>
+      <span id="langLabel" class="visually-hidden" data-i18n="nav.lang">Langue</span>
+      <button type="button" class="btn btn-small" id="fontToggle" aria-pressed="false" data-i18n="nav.font">Texte plus grand</button>
+      <button type="button" class="btn btn-small btn-icon" id="themeToggle" aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true" id="themeIcon">◐</span>
+        <span id="themeLabel" data-i18n="nav.theme.dark">Mode sombre</span>
+      </button>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="banner" data-i18n-html="banner"></p>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+
+    <section class="pathcard" aria-labelledby="pathLabel">
+      <h2 id="pathLabel" data-i18n="path.label">Chemin de travail espanso</h2>
+      <div class="path-row">
+        <input type="text" id="matchPath" readonly aria-describedby="pathHint pathState">
+        <button type="button" class="btn btn-small" id="chooseFolder" data-i18n="path.choose">Choisir le dossier…</button>
+        <button type="button" class="btn btn-small" id="copyPath" data-i18n="path.copy">Copier</button>
+        <button type="button" class="btn btn-small" id="changePath" data-i18n="path.change">Modifier</button>
+      </div>
+      <p class="hint" id="pathHint" data-i18n="path.hint"></p>
+      <p class="hint path-state" id="pathState"></p>
+    </section>
+
+    <div class="toolbar" role="group" aria-label="Actions">
+      <button type="button" class="btn btn-primary" id="add" data-i18n="nav.new">Nouveau raccourci</button>
+      <button type="button" class="btn" id="export" data-i18n="nav.export">Enregistrer</button>
+      <button type="button" class="btn" id="print" data-i18n="nav.print">Imprimer le pense-bête</button>
+      <span class="format-select">
+        <label for="paperSize" data-i18n="nav.format">Format</label>
+        <select id="paperSize">
+          <option value="a5" data-i18n="format.a5">A5 (poche)</option>
+          <option value="a4" data-i18n="format.a4">A4 (grand texte)</option>
+        </select>
+      </span>
+      <button type="button" class="btn" id="import" data-i18n="nav.import">Ouvrir…</button>
+      <input type="file" id="openFile" accept=".yml,.yaml,text/yaml,application/x-yaml" class="visually-hidden" tabindex="-1">
+    </div>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <div class="options">
+      <div class="field" style="flex:1 1 240px;">
+        <label for="owner" id="ownerLabel"><span data-i18n="owner.label">Votre nom</span>
+          <span class="muted" style="font-weight:400;" data-i18n="owner.optional">(facultatif, pour le pense-bête)</span></label>
+        <input type="text" id="owner" autocomplete="name" data-i18n-placeholder="owner.placeholder" aria-describedby="ownerLabel">
+      </div>
+    </div>
+
+    <h2 id="listTitle"><span data-i18n="list.title">Vos raccourcis</span> <span class="count" id="count"></span></h2>
+
+    <div class="table-scroll" id="tableWrap" tabindex="0" role="region" aria-labelledby="listTitle" hidden>
+      <table>
+        <caption class="visually-hidden" data-i18n="list.title">Vos raccourcis</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="table.code">Code à taper</th>
+            <th scope="col" data-i18n="table.what">À quoi ça sert</th>
+            <th scope="col" data-i18n="table.category">Catégorie</th>
+            <th scope="col"><span class="visually-hidden" data-i18n="table.actions">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="empty" id="empty">
+      <p><strong data-i18n="list.empty.title">Aucun raccourci pour le moment.</strong><br>
+        <span data-i18n="list.empty.text">Commencez par un seul : celui que vous tapez le plus souvent.</span></p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="add2" data-i18n="list.empty.cta">Créer mon premier raccourci</button>
+        <button type="button" class="btn" id="demo" data-i18n="list.empty.demo">Voir un exemple</button>
+      </div>
+    </div>
+
+    <details class="help">
+      <summary data-i18n="help.summary">Comment ça marche ? (à lire une fois)</summary>
+      <h3 data-i18n="help.h1">1. Enregistrez le fichier</h3>
+      <p data-i18n="help.p1"></p>
+      <h3 data-i18n="help.h2">2. Tapez le code</h3>
+      <p data-i18n="help.p2"></p>
+      <h3 data-i18n="help.h3">3. Imprimez le pense-bête</h3>
+      <p data-i18n="help.p3"></p>
+      <h3 data-i18n="help.h4">Et mes données ?</h3>
+      <p data-i18n="help.p4"></p>
+    </details>
+
+  </div>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogSub">
+  <form id="form" novalidate>
+    <div class="inner">
+      <h2 id="dialogTitle">Nouveau raccourci</h2>
+      <p class="sub" id="dialogSub" data-i18n="dialog.sub"></p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-label" data-i18n="dialog.label">Nom du raccourci</label>
+          <p class="hint" id="h-label" data-i18n="dialog.label.hint"></p>
+          <input type="text" id="f-label" autocomplete="off" aria-describedby="h-label e-label">
+          <p class="err" id="e-label"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-trigger" data-i18n="dialog.trigger">Code à taper</label>
+          <p class="hint" id="h-trigger" data-i18n="dialog.trigger.hint"></p>
+          <div class="chips" role="group" data-i18n-aria="dialog.trigger.chip">
+            <button type="button" class="chip" data-prefix=":">:</button>
+            <button type="button" class="chip" data-prefix=";">;</button>
+            <button type="button" class="chip" data-prefix=",">,</button>
+          </div>
+          <input type="text" id="f-trigger" autocomplete="off" spellcheck="false" placeholder=":secu" aria-describedby="h-trigger e-trigger">
+          <p class="err" id="e-trigger"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-content" data-i18n="dialog.content">Texte qui s’écrit</label>
+          <p class="hint" id="h-content" data-i18n="dialog.content.hint"></p>
+          <textarea id="f-content" aria-describedby="h-content e-content"></textarea>
+          <p class="err" id="e-content"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-category" data-i18n="dialog.category">Catégorie</label>
+          <select id="f-category"></select>
+        </div>
+
+        <div class="field">
+          <div class="check">
+            <input type="checkbox" id="f-sensitive">
+            <div>
+              <label for="f-sensitive" data-i18n="dialog.sensitive">Donnée protégée</label>
+              <p class="hint" id="h-sensitive" data-i18n="dialog.sensitive.hint"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <button type="button" class="btn" id="cancel" data-i18n="dialog.cancel">Annuler</button>
+        <button type="submit" class="btn btn-primary" id="save">Enregistrer le raccourci</button>
+      </footer>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <div class="inner">
+    <h2 id="importTitle" data-i18n="import.title">Résultat de l’import</h2>
+    <p class="sub" id="importSummary"></p>
+    <div id="importBody"></div>
+    <footer>
+      <button type="button" class="btn" id="importCancel" autofocus data-i18n="import.cancel">Annuler</button>
+      <button type="button" class="btn" id="importMerge" hidden data-i18n="import.merge">Ajouter à ma liste</button>
+      <button type="button" class="btn btn-primary" id="importReplace" hidden data-i18n="import.replace">Remplacer ma liste</button>
+    </footer>
+  </div>
+</dialog>
+
+<dialog id="openDialog" aria-labelledby="openTitle" aria-describedby="openText">
+  <div class="inner">
+    <h2 id="openTitle" data-i18n="open.title">Ouvrir un fichier espanso</h2>
+    <p class="sub" id="openText" data-i18n="open.text"></p>
+    <div id="openList" class="open-list" role="radiogroup" aria-labelledby="openTitle"></div>
+    <p class="hint" id="openEmpty" hidden data-i18n="open.empty"></p>
+    <footer>
+      <button type="button" class="btn" id="openCancel" data-i18n="dialog.cancel">Annuler</button>
+      <button type="button" class="btn" id="openBrowse" data-i18n="open.browse">Parcourir un fichier…</button>
+      <button type="button" class="btn btn-primary" id="openConfirm" disabled data-i18n="open.confirm">Ouvrir</button>
+    </footer>
+  </div>
+</dialog>
+
+<dialog id="setupDialog" aria-labelledby="setupTitle" aria-describedby="setupText">
+  <form id="setupForm" novalidate>
+    <div class="inner">
+      <h2 id="setupTitle" data-i18n="setup.title">Où espanso range-t-il les raccourcis ?</h2>
+      <p class="sub" id="setupText" data-i18n="setup.text"></p>
+      <div class="field">
+        <label for="setupPath" data-i18n="setup.label">Dossier « match » d’espanso</label>
+        <input type="text" id="setupPath" spellcheck="false" autocomplete="off"
+               data-i18n-placeholder="setup.placeholder" aria-describedby="setupHint setupError">
+        <p class="hint" id="setupHint" data-i18n="setup.hint"></p>
+        <p class="err" id="setupError"></p>
+      </div>
+      <footer>
+        <button type="button" class="btn" id="setupLater" data-i18n="setup.later">Plus tard</button>
+        <button type="submit" class="btn btn-primary" id="setupSave" data-i18n="setup.save">Enregistrer ce chemin</button>
+      </footer>
+    </div>
+  </form>
+</dialog>
+
+<script src="i18n.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/it.js"></script>
+<script src="lang/nl.js"></script>
+<script src="lang/pt.js"></script>
+<script src="yaml.js"></script>
+<script src="core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var I18n = window.RaccourcisI18n;
+  var Core = window.RaccourcisCore;
+  var Y = window.RaccourcisYaml;
+  var T = function (key, params) { return I18n.t(key, params); };
+
+  var STORE_KEY = "allinclusive.raccourcis.v1";
+  var FONT_KEY = "allinclusive.raccourcis.fontLarge";
+  var THEME_KEY = "allinclusive.raccourcis.theme";
+
+  // Jeton injecté par serveur.ps1 : sa présence signifie que l'interface est
+  // servie par le serveur local, qui a le droit d'écrire dans le dossier espanso.
+  var TOKEN_META = document.querySelector('meta[name="raccourcis-token"]');
+  var LOCAL_TOKEN = TOKEN_META ? TOKEN_META.getAttribute("content") : "";
+
+  function localMode() { return !!LOCAL_TOKEN; }
+
+  function localApi(path, options) {
+    options = options || {};
+    var headers = { "X-Raccourcis-Token": LOCAL_TOKEN };
+    if (options.headers) {
+      for (var k in options.headers) headers[k] = options.headers[k];
+    }
+    options.headers = headers;
+    return fetch(path, options).then(function (response) {
+      if (!response.ok) throw new Error("http " + response.status);
+      return response;
+    });
+  }
+
+  var state = { version: 1, owner: "", matchPath: "", snippets: [] };
+  var editingId = null;
+  var pendingImport = null;
+
+  var els = {
+    rows: document.getElementById("rows"),
+    count: document.getElementById("count"),
+    tableWrap: document.getElementById("tableWrap"),
+    empty: document.getElementById("empty"),
+    status: document.getElementById("status"),
+    owner: document.getElementById("owner"),
+    matchPath: document.getElementById("matchPath"),
+    dialog: document.getElementById("dialog"),
+    dialogTitle: document.getElementById("dialogTitle"),
+    form: document.getElementById("form"),
+    label: document.getElementById("f-label"),
+    trigger: document.getElementById("f-trigger"),
+    content: document.getElementById("f-content"),
+    category: document.getElementById("f-category"),
+    sensitive: document.getElementById("f-sensitive"),
+    eLabel: document.getElementById("e-label"),
+    eTrigger: document.getElementById("e-trigger"),
+    eContent: document.getElementById("e-content"),
+    save: document.getElementById("save"),
+    setup: document.getElementById("setupDialog"),
+    setupPath: document.getElementById("setupPath"),
+    setupError: document.getElementById("setupError")
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* Stockage                                                         */
+  /* ---------------------------------------------------------------- */
+
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+  function load() {
+    var raw = safeGet(STORE_KEY);
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      if (data && Array.isArray(data.snippets)) {
+        state.owner = typeof data.owner === "string" ? data.owner : "";
+        state.matchPath = typeof data.matchPath === "string" ? data.matchPath : "";
+        state.snippets = data.snippets.filter(function (s) {
+          return s && typeof s.trigger === "string" && typeof s.content === "string";
+        });
+      }
+    } catch (e) { /* sauvegarde illisible : on repart à zéro */ }
+  }
+
+  function persist() { return safeSet(STORE_KEY, JSON.stringify(state)); }
+
+  function uid() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Thème                                                            */
+  /* ---------------------------------------------------------------- */
+
+  function systemPrefersDark() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    var dark = theme === "dark";
+    var btn = document.getElementById("themeToggle");
+    btn.setAttribute("aria-pressed", String(dark));
+    document.getElementById("themeIcon").textContent = dark ? "☀" : "☾";
+    document.getElementById("themeLabel").textContent = dark ? T("nav.theme.light") : T("nav.theme.dark");
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+
+  function toggleTheme() {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    safeSet(THEME_KEY, next);
+    applyTheme(next);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Chemin de travail                                                */
+  /* ---------------------------------------------------------------- */
+
+  function isAbsolutePath(p) {
+    return /^[A-Za-z]:[\\/]/.test(p) || /^\\\\/.test(p) || p.charAt(0) === "/";
+  }
+
+  function updatePathUi() {
+    els.matchPath.value = state.matchPath || T("path.empty");
+    document.getElementById("copyPath").disabled = !state.matchPath;
+  }
+
+  function savePath(value) {
+    state.matchPath = value;
+    persist();
+    updatePathUi();
+    message(T("status.pathSaved"));
+  }
+
+  function openSetup() {
+    els.setupError.textContent = "";
+    els.setupPath.value = state.matchPath || "";
+    if (typeof els.setup.showModal === "function") els.setup.showModal();
+    else els.setup.setAttribute("open", "");
+    setTimeout(function () { els.setupPath.focus(); }, 30);
+  }
+
+  function closeSetup() {
+    if (typeof els.setup.close === "function") els.setup.close();
+    else els.setup.removeAttribute("open");
+  }
+
+  function submitSetup(event) {
+    event.preventDefault();
+    var value = els.setupPath.value.trim();
+    if (!value || !isAbsolutePath(value)) {
+      els.setupError.textContent = T("setup.error");
+      els.setupPath.setAttribute("aria-invalid", "true");
+      els.setupPath.focus();
+      return;
+    }
+    els.setupPath.removeAttribute("aria-invalid");
+    els.setupError.textContent = "";
+    savePath(value);
+    closeSetup();
+    // Enchaîner sur l'autorisation du dossier : un seul parcours la première fois.
+    if (!folderHandle && supportsFolders()) chooseFolder();
+  }
+
+  function copyPath() {
+    var value = state.matchPath;
+    if (!value) return;
+    function done() { message(T("path.copied")); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(done, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy() {
+      els.matchPath.removeAttribute("readonly");
+      els.matchPath.select();
+      try { document.execCommand("copy"); done(); } catch (e) { message(T("path.copied"), true); }
+      els.matchPath.setAttribute("readonly", "readonly");
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Affichage                                                        */
+  /* ---------------------------------------------------------------- */
+
+  function message(text, isError) {
+    els.status.textContent = text || "";
+    els.status.classList.toggle("is-error", !!isError);
+  }
+
+  function render() {
+    els.owner.value = state.owner;
+    els.count.textContent = "(" + T("list.count", { n: state.snippets.length }) + ")";
+    var has = state.snippets.length > 0;
+    els.tableWrap.hidden = !has;
+    els.empty.hidden = has;
+
+    while (els.rows.firstChild) els.rows.removeChild(els.rows.firstChild);
+
+    state.snippets.forEach(function (s) {
+      var tr = document.createElement("tr");
+
+      var tdTrig = document.createElement("td");
+      var code = document.createElement("code");
+      code.textContent = s.trigger;
+      tdTrig.appendChild(code);
+      tr.appendChild(tdTrig);
+
+      var tdLabel = document.createElement("td");
+      tdLabel.appendChild(document.createTextNode(s.label));
+      if (s.sensitive) {
+        var b = document.createElement("span");
+        b.className = "badge";
+        b.textContent = T("badge.protected");
+        tdLabel.appendChild(b);
+      }
+      tr.appendChild(tdLabel);
+
+      var tdCat = document.createElement("td");
+      tdCat.className = "muted";
+      tdCat.textContent = s.category || "";
+      tr.appendChild(tdCat);
+
+      var tdAct = document.createElement("td");
+      var box = document.createElement("div");
+      box.className = "actions";
+
+      var btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.className = "btn btn-small";
+      btnEdit.textContent = T("row.edit");
+      btnEdit.setAttribute("aria-label", T("row.editAria", { label: s.label }));
+      btnEdit.addEventListener("click", function () { openDialog(s); });
+
+      var btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn btn-small";
+      btnDel.textContent = T("row.delete");
+      btnDel.setAttribute("aria-label", T("row.deleteAria", { label: s.label }));
+      btnDel.addEventListener("click", function () { remove(s); });
+
+      box.appendChild(btnEdit);
+      box.appendChild(btnDel);
+      tdAct.appendChild(box);
+      tr.appendChild(tdAct);
+
+      els.rows.appendChild(tr);
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Dialogue d'édition                                               */
+  /* ---------------------------------------------------------------- */
+
+  function fillCategories() {
+    while (els.category.firstChild) els.category.removeChild(els.category.firstChild);
+    Core.CATEGORIES.forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c;
+      o.textContent = c;
+      els.category.appendChild(o);
+    });
+  }
+
+  function clearErrors() {
+    els.eLabel.textContent = "";
+    els.eTrigger.textContent = "";
+    els.eContent.textContent = "";
+    [els.label, els.trigger, els.content].forEach(function (el) {
+      el.removeAttribute("aria-invalid");
+    });
+  }
+
+  function openDialog(snippet) {
+    editingId = snippet ? snippet.id : null;
+    clearErrors();
+    els.dialogTitle.textContent = snippet ? T("dialog.edit") : T("dialog.new");
+    els.save.textContent = snippet ? T("dialog.saveEdit") : T("dialog.save");
+    els.label.value = snippet ? snippet.label : "";
+    els.trigger.value = snippet ? snippet.trigger : "";
+    els.content.value = snippet ? snippet.content : "";
+    els.category.value = snippet ? (snippet.category || Core.CATEGORIES[0]) : Core.CATEGORIES[0];
+    els.sensitive.checked = !!(snippet && snippet.sensitive);
+    if (typeof els.dialog.showModal === "function") els.dialog.showModal();
+    else els.dialog.setAttribute("open", "");
+    els.label.focus();
+  }
+
+  function closeDialog() {
+    if (typeof els.dialog.close === "function") els.dialog.close();
+    else els.dialog.removeAttribute("open");
+    editingId = null;
+  }
+
+  function readForm() {
+    return {
+      id: editingId || uid(),
+      label: els.label.value.trim(),
+      trigger: Core.cleanTrigger(els.trigger.value),
+      content: Core.normalizeContent(els.content.value),
+      category: els.category.value,
+      sensitive: els.sensitive.checked
+    };
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    clearErrors();
+    var candidate = readForm();
+    var problems = Core.validateSnippet(candidate, state.snippets);
+
+    if (problems.length) {
+      var firstInput = null;
+      problems.forEach(function (p) {
+        var input = p.field === "label" ? els.label : p.field === "trigger" ? els.trigger : els.content;
+        var err = p.field === "label" ? els.eLabel : p.field === "trigger" ? els.eTrigger : els.eContent;
+        input.setAttribute("aria-invalid", "true");
+        err.textContent = T(p.code, p.params);
+        if (!firstInput) firstInput = input;
+      });
+      if (firstInput) firstInput.focus();
+      message(T("status.fixOne"), true);
+      return;
+    }
+
+    if (editingId) {
+      state.snippets = state.snippets.map(function (s) { return s.id === editingId ? candidate : s; });
+      message(T("status.edited"));
+    } else {
+      state.snippets.push(candidate);
+      message(T("status.added"));
+    }
+    persist();
+    render();
+    closeDialog();
+  }
+
+  function remove(s) {
+    if (!window.confirm(T("status.confirmDelete", { label: s.label }))) return;
+    state.snippets = state.snippets.filter(function (x) { return x.id !== s.id; });
+    persist();
+    render();
+    message(T("status.deleted"));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Export / impression / sauvegarde                                 */
+  /* ---------------------------------------------------------------- */
+
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Dossier autorisé (File System Access)                               */
+  /* ------------------------------------------------------------------ */
+
+  var folderHandle = null;
+  var DB_NAME = "allinclusive-raccourcis";
+  var DB_STORE = "handles";
+
+  function idb() {
+    return new Promise(function (resolve) {
+      if (!window.indexedDB) { resolve(null); return; }
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 1500);
+      var req;
+      try { req = indexedDB.open(DB_NAME, 1); } catch (e) { clearTimeout(timer); resolve(null); return; }
+      req.onupgradeneeded = function () { req.result.createObjectStore(DB_STORE); };
+      req.onerror = function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+      req.onsuccess = function () { if (!done) { done = true; clearTimeout(timer); resolve(req.result); } };
+    });
+  }
+
+  function idbSet(value) {
+    return idb().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put(value, "matchDir");
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+
+  function idbGet() {
+    return idb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var req = db.transaction(DB_STORE, "readonly").objectStore(DB_STORE).get("matchDir");
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    });
+  }
+
+  function supportsFolders() { return typeof window.showDirectoryPicker === "function"; }
+
+  function folderLabel() {
+    if (state.matchPath) return state.matchPath;
+    return folderHandle ? folderHandle.name : "";
+  }
+
+  function updatePathState() {
+    var el = document.getElementById("pathState");
+    if (!el) return;
+    var writable = localMode() || !!folderHandle;
+    el.textContent = writable ? T("path.stateOk") : T("path.stateNo");
+    document.getElementById("chooseFolder").hidden = localMode() || !supportsFolders();
+  }
+
+  function chooseFolder() {
+    if (!supportsFolders()) { message(T("path.stateNo"), true); return; }
+    window.showDirectoryPicker({ id: "espanso-match", mode: "readwrite" })
+      .then(function (handle) {
+        folderHandle = handle;
+        return idbSet(handle).then(function () {
+          updatePathState();
+          message(T("status.folderOk"));
+        });
+      })
+      .catch(function () { /* l'utilisateur a annulé */ });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Enregistrement                                                      */
+  /* ------------------------------------------------------------------ */
+
+  function saveAll() {
+    if (state.snippets.length === 0) { message(T("status.needFirst"), true); return; }
+    var text = Core.toEspansoYaml(state.snippets, { t: T });
+
+    function fallback() {
+      download("mes-raccourcis.yml", text, "text/yaml;charset=utf-8");
+      message(T("status.saveFallback", { path: folderLabel() || "—" }));
+    }
+
+    if (localMode()) {
+      localApi("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "text/yaml; charset=utf-8" },
+        body: text
+      })
+        .then(function () { message(T("status.saved", { path: folderLabel() })); })
+        .catch(fallback);
+      return;
+    }
+
+    if (!supportsFolders()) { fallback(); return; }
+
+    var step = folderHandle
+      ? Promise.resolve(folderHandle)
+      : window.showDirectoryPicker({ id: "espanso-match", mode: "readwrite" })
+          .then(function (handle) {
+            folderHandle = handle;
+            return idbSet(handle).then(function () { updatePathState(); return handle; });
+          });
+
+    step
+      .then(function (handle) {
+        return handle.requestPermission({ mode: "readwrite" }).then(function (perm) {
+          if (perm !== "granted") throw new Error("permission");
+          return handle.getFileHandle("mes-raccourcis.yml", { create: true });
+        });
+      })
+      .then(function (fileHandle) { return fileHandle.createWritable(); })
+      .then(function (writable) {
+        return writable.write(text).then(function () { return writable.close(); });
+      })
+      .then(function () { message(T("status.saved", { path: folderLabel() })); })
+      .catch(fallback);
+  }
+
+  function printSheet() {
+    if (state.snippets.length === 0) { message(T("status.needFirst"), true); return; }
+    var html = Core.buildPrintDocument(state.snippets, {
+      name: state.owner.trim(),
+      date: new Date(),
+      t: T,
+      lang: I18n.getLang(),
+      paper: document.getElementById("paperSize").value
+    });
+    var frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.setAttribute("tabindex", "-1");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
+    frame.onload = function () {
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (e) {
+        message(T("status.printFail"), true);
+      }
+      setTimeout(function () { if (frame.parentNode) frame.parentNode.removeChild(frame); }, 60000);
+    };
+    frame.srcdoc = html;
+    document.body.appendChild(frame);
+    message(T("status.printed"));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Ouverture d'un fichier                                              */
+  /* ------------------------------------------------------------------ */
+
+  function openDialogEl() { return document.getElementById("openDialog"); }
+
+  function closeOpen() {
+    var dlg = openDialogEl();
+    if (typeof dlg.close === "function") dlg.close();
+    else dlg.removeAttribute("open");
+  }
+
+  function openFile() {
+    if (localMode()) {
+      localApi("/api/list")
+        .then(function (response) { return response.json(); })
+        .then(function (data) { showOpenDialog(data.files || []); })
+        .catch(function () { document.getElementById("openFile").click(); });
+      return;
+    }
+    if (!folderHandle || !supportsFolders()) {
+      document.getElementById("openFile").click();
+      return;
+    }
+    folderHandle.queryPermission({ mode: "read" })
+      .then(function (perm) {
+        if (perm === "granted") return perm;
+        return folderHandle.requestPermission({ mode: "read" });
+      })
+      .then(function (perm) {
+        if (perm !== "granted") throw new Error("permission");
+        return listFolder();
+      })
+      .catch(function () { document.getElementById("openFile").click(); });
+  }
+
+  function listFolder() {
+    var names = [];
+    var iterator = folderHandle.entries();
+    function step() {
+      return iterator.next().then(function (result) {
+        if (result.done) return names.sort();
+        var entry = result.value;
+        if (entry[1].kind === "file" && /\.ya?ml$/i.test(entry[0])) names.push(entry[0]);
+        return step();
+      });
+    }
+    return step().then(function (list) { showOpenDialog(list); });
+  }
+
+  function showOpenDialog(names) {
+    var host = document.getElementById("openList");
+    var confirm = document.getElementById("openConfirm");
+    while (host.firstChild) host.removeChild(host.firstChild);
+
+    document.getElementById("openEmpty").hidden = names.length > 0;
+    confirm.disabled = names.length === 0;
+
+    names.forEach(function (name, index) {
+      var label = document.createElement("label");
+      label.className = "open-item";
+      var input = document.createElement("input");
+      input.type = "radio";
+      input.name = "openFileChoice";
+      input.value = name;
+      input.id = "open-choice-" + index;
+      if (index === 0) input.checked = true;
+      var span = document.createElement("span");
+      span.textContent = name;
+      label.appendChild(input);
+      label.appendChild(span);
+      host.appendChild(label);
+    });
+
+    var dlg = openDialogEl();
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");
+
+    var first = host.querySelector("input");
+    if (first) first.focus();
+  }
+
+  function confirmOpen() {
+    var chosen = document.querySelector('input[name="openFileChoice"]:checked');
+    if (!chosen) return;
+    var name = chosen.value;
+    closeOpen();
+
+    if (localMode()) {
+      localApi("/api/read?name=" + encodeURIComponent(name))
+        .then(function (response) { return response.text(); })
+        .then(function (text) { importText(text); })
+        .catch(function () { message(T("status.badFile"), true); });
+      return;
+    }
+
+    if (!folderHandle) return;
+    folderHandle.getFileHandle(name)
+      .then(function (fileHandle) { return fileHandle.getFile(); })
+      .then(function (file) { readImportFile(file); })
+      .catch(function () { message(T("status.badFile"), true); });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Import                                                           */
+  /* ---------------------------------------------------------------- */
+
+  function importText(text) {
+    var result = Y.importEspansoYaml(text, { makeId: uid, category: "Autre" });
+    pendingImport = result;
+    showImportReport(result);
+  }
+
+  function readImportFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () { importText(String(reader.result)); };
+    reader.onerror = function () { message(T("status.badFile"), true); };
+    reader.readAsText(file);
+  }
+
+  function reasonText(reason) {
+    return reason && reason.code ? T(reason.code, reason.params || {}) : String(reason);
+  }
+
+  function showImportReport(result) {
+    var body = document.getElementById("importBody");
+    var summary = document.getElementById("importSummary");
+    var dialog = document.getElementById("importDialog");
+    var r = result.report;
+    var canApply = result.ok && result.snippets.length > 0;
+
+    while (body.firstChild) body.removeChild(body.firstChild);
+
+    if (!result.ok) {
+      summary.textContent = T("import.badFile");
+      var p = document.createElement("p");
+      p.className = "err";
+      p.setAttribute("role", "alert");
+      p.textContent = r.errors.map(function (e) { return e.code ? T(e.code, e.params) : String(e); }).join(" ");
+      body.appendChild(p);
+    } else {
+      summary.textContent = T("import.summary", {
+        total: r.total, ok: r.ok, attention: r.attention, ignored: r.ignored
+      });
+
+      if (r.notes.length) {
+        var ul = document.createElement("ul");
+        ul.className = "notes";
+        r.notes.forEach(function (n) {
+          var li = document.createElement("li");
+          li.textContent = reasonText(n);
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+
+      if (r.items.length) {
+        var wrap = document.createElement("div");
+        wrap.className = "dialog-scroll";
+        wrap.setAttribute("tabindex", "0");
+        wrap.setAttribute("role", "region");
+        wrap.setAttribute("aria-label", T("import.detail"));
+        var table = document.createElement("table");
+        table.className = "import-table";
+        var caption = document.createElement("caption");
+        caption.className = "visually-hidden";
+        caption.textContent = T("import.detail");
+        table.appendChild(caption);
+        var thead = document.createElement("thead");
+        thead.innerHTML = "<tr><th scope=\"col\">" + T("import.line") + "</th><th scope=\"col\">" +
+          T("import.code") + "</th><th scope=\"col\">" + T("import.name") + "</th><th scope=\"col\">" +
+          T("import.state") + "</th></tr>";
+        table.appendChild(thead);
+        var tbody = document.createElement("tbody");
+        r.items.forEach(function (it) {
+          var tr = document.createElement("tr");
+
+          var tdLine = document.createElement("td");
+          tdLine.textContent = it.line || "?";
+          tr.appendChild(tdLine);
+
+          var tdCode = document.createElement("td");
+          var code = document.createElement("code");
+          code.textContent = it.trigger || "—";
+          tdCode.appendChild(code);
+          tr.appendChild(tdCode);
+
+          var tdLabel = document.createElement("td");
+          tdLabel.textContent = it.label || "—";
+          tr.appendChild(tdLabel);
+
+          var tdState = document.createElement("td");
+          var badge = document.createElement("span");
+          badge.className = "st " + (it.status === "ok" ? "st-ok" : it.status === "attention" ? "st-attention" : "st-ignore");
+          badge.textContent = T("import.st." + it.status);
+          tdState.appendChild(badge);
+          if (it.reasons.length) {
+            var reason = document.createElement("p");
+            reason.className = "reasons";
+            reason.textContent = it.reasons.map(reasonText).join(" ; ");
+            tdState.appendChild(reason);
+          }
+          tr.appendChild(tdState);
+
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        body.appendChild(wrap);
+      }
+
+      var existing = {};
+      state.snippets.forEach(function (s) { existing[s.trigger.toLowerCase()] = true; });
+      var dup = result.snippets.filter(function (s) { return existing[s.trigger.toLowerCase()]; }).length;
+      if (dup) {
+        var info = document.createElement("p");
+        info.className = "hint";
+        info.textContent = T("import.exists", { n: dup });
+        body.appendChild(info);
+      }
+    }
+
+    document.getElementById("importMerge").hidden = !canApply;
+    document.getElementById("importReplace").hidden = !canApply;
+
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
+  function closeImport() {
+    var dialog = document.getElementById("importDialog");
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+    pendingImport = null;
+  }
+
+  function applyImport(mode) {
+    if (!pendingImport || !pendingImport.ok) return;
+    var base = mode === "replace" ? [] : state.snippets.slice();
+    var seen = {};
+    base.forEach(function (s) { seen[s.trigger.toLowerCase()] = true; });
+    var added = 0, skipped = 0;
+    pendingImport.snippets.forEach(function (s) {
+      var k = s.trigger.toLowerCase();
+      if (seen[k]) { skipped++; return; }
+      seen[k] = true;
+      base.push(s);
+      added++;
+    });
+    state.snippets = base;
+    persist();
+    render();
+    closeImport();
+    message(
+      T("status.imported", { n: added }) +
+      (skipped ? T("status.skipped", { n: skipped }) : "")
+    );
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Langue et préférences                                            */
+  /* ---------------------------------------------------------------- */
+
+  function applyFont() {
+    var on = safeGet(FONT_KEY) === "1";
+    document.documentElement.classList.toggle("text-lg", on);
+    document.getElementById("fontToggle").setAttribute("aria-pressed", String(on));
+  }
+
+  function refreshLanguage() {
+    I18n.apply(document);
+    render();
+    updatePathUi();
+    updatePathState();
+    applyTheme(currentTheme());
+    I18n.renderLangBar(document.getElementById("langbar"), onLanguageChange);
+  }
+
+  function onLanguageChange() {
+    refreshLanguage();
+  }
+
+  function bind() {
+    document.getElementById("add").addEventListener("click", function () { openDialog(null); });
+    document.getElementById("add2").addEventListener("click", function () { openDialog(null); });
+    document.getElementById("export").addEventListener("click", saveAll);
+    document.getElementById("print").addEventListener("click", printSheet);
+    document.getElementById("chooseFolder").addEventListener("click", chooseFolder);
+    document.getElementById("import").addEventListener("click", openFile);
+    document.getElementById("openFile").addEventListener("change", function (e) {
+      if (e.target.files && e.target.files[0]) readImportFile(e.target.files[0]);
+      e.target.value = "";
+    });
+    document.getElementById("openCancel").addEventListener("click", closeOpen);
+    document.getElementById("openBrowse").addEventListener("click", function () {
+      closeOpen();
+      document.getElementById("openFile").click();
+    });
+    document.getElementById("openConfirm").addEventListener("click", confirmOpen);
+    openDialogEl().addEventListener("cancel", function (e) {
+      e.preventDefault();
+      closeOpen();
+    });
+    document.getElementById("importCancel").addEventListener("click", closeImport);
+    document.getElementById("importMerge").addEventListener("click", function () { applyImport("merge"); });
+    document.getElementById("importReplace").addEventListener("click", function () { applyImport("replace"); });
+    document.getElementById("importDialog").addEventListener("cancel", function (e) {
+      e.preventDefault();
+      closeImport();
+    });
+
+    document.getElementById("fontToggle").addEventListener("click", function () {
+      var on = document.documentElement.classList.toggle("text-lg");
+      safeSet(FONT_KEY, on ? "1" : "0");
+      this.setAttribute("aria-pressed", String(on));
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
+    document.getElementById("copyPath").addEventListener("click", copyPath);
+    document.getElementById("changePath").addEventListener("click", function () {
+      if (!state.matchPath) { openSetup(); return; }
+      if (!window.confirm(T("status.confirmChangePath"))) return;
+      openSetup();
+    });
+
+    document.getElementById("cancel").addEventListener("click", closeDialog);
+    document.getElementById("demo").addEventListener("click", loadDemo);
+    els.form.addEventListener("submit", submit);
+    document.getElementById("setupForm").addEventListener("submit", submitSetup);
+    document.getElementById("setupLater").addEventListener("click", closeSetup);
+    document.getElementById("setupDialog").addEventListener("cancel", function (e) {
+      e.preventDefault();
+      closeSetup();
+    });
+
+    els.owner.addEventListener("input", function () {
+      state.owner = els.owner.value;
+      persist();
+    });
+
+    document.querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var p = chip.getAttribute("data-prefix");
+        var v = els.trigger.value.replace(/^[:;,.]/, "");
+        els.trigger.value = p + v;
+        els.trigger.focus();
+      });
+    });
+
+    els.dialog.addEventListener("cancel", function (e) {
+      e.preventDefault();
+      closeDialog();
+    });
+  }
+
+  function loadDemo() {
+    var demo = [
+      { id: uid(), trigger: ":secu", label: "Numéro de sécurité sociale", category: "Administratif", sensitive: true,
+        content: "2 85 07 75 123 456 78" },
+      { id: uid(), trigger: ":adresse", label: "Mon adresse complète", category: "Coordonnées", sensitive: true,
+        content: "12 rue des Lilas\n75011 Paris" },
+      { id: uid(), trigger: ":courriel", label: "Mon adresse électronique", category: "Coordonnées", sensitive: false,
+        content: "marie.dupont@example.org" },
+      { id: uid(), trigger: ":bonjour", label: "Formule de politesse", category: "Travail", sensitive: false,
+        content: "Bonjour,\nJe vous remercie pour votre message et je reviens vers vous rapidement.\nBien cordialement," }
+    ];
+    state.snippets = state.snippets.concat(demo);
+    persist();
+    render();
+    message(T("status.demo"));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Démarrage                                                        */
+  /* ---------------------------------------------------------------- */
+
+  var query = new URLSearchParams(window.location.search);
+
+  I18n.setLang(query.get("lang") && I18n.has(query.get("lang")) ? query.get("lang") : I18n.detect());
+
+  var wantedTheme = query.get("theme");
+  if (wantedTheme === "dark" || wantedTheme === "light") {
+    safeSet(THEME_KEY, wantedTheme);
+  } else {
+    wantedTheme = safeGet(THEME_KEY) || (systemPrefersDark() ? "dark" : "light");
+  }
+  applyTheme(wantedTheme);
+
+  fillCategories();
+  load();
+
+  try {
+    if (new URLSearchParams(window.location.search).has("demo") && state.snippets.length === 0) {
+      state.snippets = state.snippets.concat([
+        { id: uid(), trigger: ":secu", label: "Numéro de sécurité sociale", category: "Administratif", sensitive: true,
+          content: "2 85 07 75 123 456 78" },
+        { id: uid(), trigger: ":adresse", label: "Mon adresse complète", category: "Coordonnées", sensitive: true,
+          content: "12 rue des Lilas\n75011 Paris" },
+        { id: uid(), trigger: ":courriel", label: "Mon adresse électronique", category: "Coordonnées", sensitive: false,
+          content: "marie.dupont@example.org" },
+        { id: uid(), trigger: ":bonjour", label: "Formule de politesse", category: "Travail", sensitive: false,
+          content: "Bonjour,\nJe vous remercie pour votre message et je reviens vers vous rapidement.\nBien cordialement," }
+      ]);
+    }
+  } catch (e) { /* paramètre absent */ }
+
+  refreshLanguage();
+  updatePathUi();
+  applyFont();
+  bind();
+  persist();
+
+  if (localMode()) {
+    localApi("/api/ping")
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        if (data && data.dir) {
+          state.matchPath = data.dir;
+          persist();
+          updatePathUi();
+        }
+        updatePathState();
+      })
+      .catch(function () { updatePathState(); });
+  } else {
+    idbGet().then(function (handle) {
+      if (handle) {
+        folderHandle = handle;
+        updatePathState();
+      }
+    });
+    if (!state.matchPath && !query.has("demo")) {
+      setTimeout(openSetup, 400);
+    }
+  }
+})();
+</script>
+</body>
+</html>
