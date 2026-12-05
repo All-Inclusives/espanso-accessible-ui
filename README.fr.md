@@ -11,6 +11,10 @@ et d'imprimer un pense-bête de poche.
 
 ![L'interface](exemples/apercu-interface.png)
 
+**Démo en ligne :** <https://all-inclusives.github.io/espanso-accessible-ui/> — sur la
+version hébergée, « Enregistrer » télécharge le fichier : le lanceur qui écrit dans le
+dossier espanso ne fonctionne qu'en local, sous Windows.
+
 ## Pourquoi
 
 espanso est un excellent expanseur : on tape `:secu`, on obtient un numéro de sécurité

@@ -9,6 +9,10 @@ cheat sheet.
 
 ![The interface](exemples/apercu-interface.png)
 
+**Live demo:** <https://all-inclusives.github.io/espanso-accessible-ui/> — on the hosted
+version, *Save* downloads the file: the launcher that writes into the espanso folder only
+runs locally on Windows.
+
 ## Why this exists
 
 espanso is an excellent text expander: type `:secu`, get a social security number; type
